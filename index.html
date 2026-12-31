@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Marthandam Seventh-Day Adventist Church — Baptism Exam</title>
+  <meta name="description" content="Marthandam Seventh-Day Adventist Church Baptism Examination Portal (திருமுழுக்குத் தேர்வு)" />
+  <link rel="icon" type="image/png" href="adventist-symbol-png--symbol/adventist-symbol--denim.png" />
+
+  <!-- Fonts: Noto Sans Tamil & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- PDF Libraries (Client-side Tamil PDF generation) -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Top Header: Always anchored from top, shows live timer during exam -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <img
+          src="adventist-symbol-png--symbol/adventist-symbol--white.png"
+          alt="Seventh-Day Adventist Church Logo"
+          class="brand-logo"
+          width="48"
+          height="48"
+        />
+        <div class="brand-text">
+          <h1 class="church-name">Marthandam Seventh-Day Adventist Church</h1>
+          <p class="church-subtitle">திருமுழுக்குத் தேர்வு • Baptism Examination</p>
+        </div>
+      </div>
+
+      <!-- Sticky Exam Status & Countdown Bar (Visible only during Exam view) -->
+      <div class="exam-sticky-bar hidden" id="exam-sticky-bar" aria-live="polite">
+        <div class="sticky-paper-info">
+          <span class="sticky-badge" id="sticky-paper-badge">வினாத்தாள்</span>
+          <span class="sticky-progress-text" id="sticky-progress-text">பதிலளித்தவை: 0 / 20</span>
+        </div>
+        <div class="timer-pill" id="timer-pill" role="timer" aria-label="Remaining time">
+          <span class="timer-icon" aria-hidden="true">⏱</span>
+          <span class="timer-label">மீதமுள்ள நேரம்:</span>
+          <strong class="timer-value" id="timer-display">15:00</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" id="main-container">
+    <!-- STEP 1: Registration Form -->
+    <section class="card view-section" id="view-register" aria-labelledby="register-heading">
+      <div class="card-header-accent">
+        <span class="step-pill">படி 1 / 3 • Candidate Details</span>
+        <h2 id="register-heading">தேர்வாளர் விவரங்கள் (Candidate Registration)</h2>
+        <p class="section-desc">
+          தயவுசெய்து உங்கள் பெயர், வயது மற்றும் தொலைபேசி எண்ணை உள்ளிடவும். உங்கள் வயதிற்கு ஏற்ப உரிய வினாத்தாள் வழங்கப்படும்.
+        </p>
+      </div>
+
+      <form id="register-form" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="candidate-name">
+            முழுப் பெயர் (Full Name) <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="candidate-name"
+            name="name"
+            placeholder="உங்கள் பெயரை உள்ளிடவும் (Enter your full name)"
+            autocomplete="name"
+            required
+          />
+          <p class="field-error" id="error-name" aria-live="polite"></p>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="candidate-age">
+              வயது (Age) <span class="required">*</span>
+            </label>
+            <input
+              type="number"
+              id="candidate-age"
+              name="age"
+              min="10"
+              max="110"
+              inputmode="numeric"
+              placeholder="எ.கா: 15 அல்லது 25"
+              required
+            />
+            <p class="field-hint" id="age-paper-hint">
+              13–19 வயது: வாலிபர்கள் வினாத்தாள் | 20+ வயது: பெரியவர்கள் வினாத்தாள்
+            </p>
+            <p class="field-error" id="error-age" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="candidate-phone">
+              தொலைபேசி எண் (Phone Number) <span class="required">*</span>
+            </label>
+            <input
+              type="tel"
+              id="candidate-phone"
+              name="phone"
+              inputmode="tel"
+              maxlength="15"
+              placeholder="10 இலக்க எண் (எ.கா: 9876543210)"
+              autocomplete="tel"
+              required
+            />
+            <p class="field-error" id="error-phone" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="age-preview-box hidden" id="age-preview-box">
+          <span class="age-preview-dot"></span>
+          <span id="age-preview-text"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            தொடரவும் — தேர்வு அறிவிப்பைக் காண்க →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 2: 15-Minute Exam Notice & Confirmation -->
+    <section class="card view-section hidden" id="view-notice" aria-labelledby="notice-heading">
+      <div class="card-header-accent">
+        <span class="step-pill">படி 2 / 3 • Exam Notice</span>
+        <h2 id="notice-heading">தேர்வு அறிவிப்பு மற்றும் விதிமுறைகள்</h2>
+        <p class="section-desc">
+          தேர்வைத் தொடங்குவதற்கு முன்பாக கீழ்க்கண்ட விதிமுறைகளைக் கவனமாகப் படித்து உறுதிப்படுத்தவும்.
+        </p>
+      </div>
+
+      <div class="candidate-summary-grid" id="notice-candidate-summary">
+        <div class="summary-item">
+          <span class="summary-label">பெயர் (Name)</span>
+          <strong class="summary-value" id="notice-name">—</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">வயது (Age)</span>
+          <strong class="summary-value" id="notice-age">—</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">தொலைபேசி (Phone)</span>
+          <strong class="summary-value" id="notice-phone">—</strong>
+        </div>
+        <div class="summary-item summary-item-highlight">
+          <span class="summary-label">உங்கள் வினாத்தாள் (Assigned Paper)</span>
+          <strong class="summary-value" id="notice-paper">—</strong>
+        </div>
+      </div>
+
+      <div class="notice-alert-box">
+        <div class="notice-time-banner">
+          <span class="notice-clock-icon" aria-hidden="true">⏰</span>
+          <div>
+            <strong>தேர்வு நேரம்: 15 நிமிடங்கள் (15 Minutes Only)</strong>
+            <p>நீங்கள் "தேர்வைத் தொடங்குக" பொத்தானை அழுத்திய உடனே 15 நிமிட நேரம் கணக்கிடப்படும்.</p>
+          </div>
+        </div>
+
+        <ul class="notice-list">
+          <li>இந்தத் தேர்வில் மொத்தம் <strong>20 கேள்விகள்</strong> உள்ளன (பகுதி I: 10 சரியான விடை தேர்வு + பகுதி II: 10 ஆம் / இல்லை கேள்விகள்).</li>
+          <li>தேர்வுப் பக்கத்தின் மேல் பகுதியில் (Header) <strong>மீதமுள்ள நேரம்</strong> தொடர்ந்து காண்பிக்கப்படும்.</li>
+          <li><strong>15 நிமிடங்கள்</strong> முடிந்தவுடன், நீங்கள் தேர்ந்தெடுத்த பதில்களுடன் தேர்வு தானாகவே சமர்ப்பிக்கப்படும்.</li>
+          <li>தேர்வு முடிந்ததும் உங்கள் விவரங்கள், கேள்விகள் மற்றும் பதில்களுடன் கூடிய <strong>PDF கோப்பு</strong> உருவாக்கப்படும். அதனைப் போதகருக்கு <strong>WhatsApp</strong> அல்லது <strong>Email</strong> மூலம் அனுப்பலாம்.</li>
+          <li>தேர்வு நேரத்தில் பக்கத்தை Refresh அல்லது Back செய்ய வேண்டாம்.</li>
+        </ul>
+      </div>
+
+      <label class="confirm-checkbox-card" for="confirm-notice-check">
+        <input type="checkbox" id="confirm-notice-check" />
+        <span>
+          மேற்கண்ட தேர்வு விதிமுறைகளையும் <strong>15 நிமிட கால அளவையும்</strong> படித்துப் புரிந்துகொண்டேன்; தேர்வைத் தொடங்கத் தயாராக உள்ளேன்.
+        </span>
+      </label>
+      <p class="field-error" id="error-notice-confirm" aria-live="polite"></p>
+
+      <div class="notice-actions">
+        <button type="button" class="btn btn-secondary" id="btn-back-register">
+          ← விவரங்களை மாற்ற
+        </button>
+        <button type="button" class="btn btn-primary btn-lg" id="btn-start-exam">
+          உறுதிசெய்து தேர்வைத் தொடங்குக (15:00) →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Active Exam Area -->
+    <section class="view-section hidden" id="view-exam" aria-labelledby="exam-paper-heading">
+      <div class="card exam-intro-card">
+        <div class="exam-paper-header">
+          <div>
+            <span class="step-pill">படி 3 / 3 • Active Examination</span>
+            <h2 id="exam-paper-heading">—</h2>
+            <p class="exam-candidate-line" id="exam-candidate-line"></p>
+          </div>
+          <div class="exam-meta-pills">
+            <span class="meta-pill">மொத்தக் கேள்விகள்: 20</span>
+            <span class="meta-pill">நேரம்: 15 நிமிடங்கள்</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="exam-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <form id="exam-form">
+        <div id="exam-questions-container"></div>
+
+        <div class="card submit-footer-card">
+          <div class="submit-summary-line">
+            <span id="footer-answered-status">பதிலளித்த கேள்விகள்: 0 / 20</span>
+            <span class="muted-note">அனைத்துப் பதில்களையும் சரிபார்த்த பிறகு சமர்ப்பிக்கவும்.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-submit-exam">
+            தேர்வைச் சமர்ப்பித்து PDF உருவாக்கவும் ✓
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 4: Completion, PDF Generation & Share via WhatsApp / Email -->
+    <section class="view-section hidden" id="view-result" aria-labelledby="result-heading">
+      <div class="card result-hero-card">
+        <div class="result-badge-row">
+          <img
+            src="adventist-symbol-png--symbol/adventist-symbol--denim.png"
+            alt="Adventist Symbol"
+            class="result-logo"
+            width="56"
+            height="56"
+          />
+          <div>
+            <span class="status-pill status-success" id="result-status-pill">தேர்வு வெற்றிகரமாக முடிந்தது</span>
+            <h2 id="result-heading">உங்கள் தேர்வு சமர்ப்பிக்கப்பட்டது!</h2>
+            <p class="section-desc" id="result-subtext">
+              உங்கள் விடைத்தாள் PDF தயார் செய்யப்பட்டு வருகிறது. கீழே உள்ள பொத்தான்கள் மூலம் பதிவிறக்கம் செய்து போதகருக்கு அனுப்பலாம்.
+            </p>
+          </div>
+        </div>
+
+        <div class="candidate-summary-grid" id="result-summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">பெயர் (Name)</span>
+            <strong class="summary-value" id="res-name">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">வயது &amp; தொலைபேசி</span>
+            <strong class="summary-value" id="res-age-phone">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">வினாத்தாள்</span>
+            <strong class="summary-value" id="res-paper">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">பதிலளித்தவை / நேரம்</span>
+            <strong class="summary-value" id="res-stats">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Download & Share Card -->
+      <div class="card share-card">
+        <div class="pdf-status-banner" id="pdf-status-banner">
+          <span class="spinner" id="pdf-spinner" aria-hidden="true"></span>
+          <span id="pdf-status-text">PDF விடைத்தாள் உருவாக்கப்படுகிறது...</span>
+        </div>
+
+        <h3 class="share-title">விடைத்தாள் PDF பதிவிறக்கம் &amp; பகிர்வு (Share PDF to Pastor)</h3>
+        <p class="share-subtitle">
+          கீழ்க்காணும் வழிமுறைகள் மூலம் உங்கள் விடைத்தாள் PDF-ஐப் பதிவிறக்கம் செய்து, போதகருக்கு <strong>WhatsApp (9677772919)</strong> அல்லது <strong>Email (pastorkedwik@gmail.com)</strong> வழியாக அனுப்பவும்.
+        </p>
+
+        <div class="share-buttons-grid">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-download-pdf" disabled>
+            ⬇ PDF பதிவிறக்கம் செய்க (Download PDF)
+          </button>
+
+          <button type="button" class="btn btn-share-native btn-lg hidden" id="btn-native-share" disabled>
+            📤 PDF கோப்பை நேரடியாகப் பகிரவும் (WhatsApp / Mail App)
+          </button>
+
+          <button type="button" class="btn btn-whatsapp btn-lg" id="btn-share-whatsapp" disabled>
+            💬 WhatsApp வழியாக அனுப்பவும் (9677772919)
+          </button>
+
+          <button type="button" class="btn btn-email btn-lg" id="btn-share-email" disabled>
+            ✉ Email வழியாக அனுப்பவும் (pastorkedwik@gmail.com)
+          </button>
+        </div>
+
+        <div class="share-helper-note" id="share-helper-note">
+          <strong>குறிப்பு:</strong> WhatsApp அல்லது Email பொத்தானை அழுத்தும்போது PDF கோப்பு உங்கள் சாதனத்தில் தானாகப் பதிவிறக்கப்படும் (அல்லது மொபைலில் நேரடியாகப் பகிரப்படும்). WhatsApp / Email திறந்தவுடன் பதிவிறக்கப்பட்ட PDF கோப்பை Attach செய்து அனுப்பவும்.
+        </div>
+
+        <div class="pastor-contact-strip">
+          <div>
+            <span class="contact-label">Pastor WhatsApp:</span>
+            <strong id="pastor-wa-display">9677772919</strong>
+          </div>
+          <div>
+            <span class="contact-label">Pastor Email:</span>
+            <strong id="pastor-email-display">pastorkedwik@gmail.com</strong>
+          </div>
+          <button type="button" class="btn btn-outline-sm" id="btn-print-fallback">
+            🖨 Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Review of Submitted Questions & Answers -->
+      <div class="card review-card">
+        <div class="review-header">
+          <h3>சமர்ப்பிக்கப்பட்ட கேள்விகள் மற்றும் உங்கள் பதில்கள்</h3>
+          <span class="meta-pill" id="review-timestamp"></span>
+        </div>
+        <div id="result-answers-preview"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-church">Marthandam Seventh-Day Adventist Church • திருமுழுக்குத் தேர்வு</p>
+      <p class="footer-contact">
+        Pastor Contact:
+        <a href="https://wa.me/919677772919" target="_blank" rel="noopener noreferrer">WhatsApp: 9677772919</a>
+        <span aria-hidden="true"> | </span>
+        <a href="mailto:pastorkedwik@gmail.com">Email: pastorkedwik@gmail.com</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Confirmation Modal for Early Submit with Unanswered Questions -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">தேர்வைச் சமர்ப்பிக்கவா?</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">மீண்டும் சரிபார்க்க</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">ஆம், சமர்ப்பிக்கவும்</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Off-screen PDF Page Staging Area -->
+  <div id="pdf-staging" class="pdf-staging" aria-hidden="true"></div>
+
+  <script src="logo-data.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
